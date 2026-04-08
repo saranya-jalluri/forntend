@@ -5,152 +5,336 @@ function GuideDashboard() {
   const navigate = useNavigate()
   const [bookings, setBookings] = useState([])
   const [filter, setFilter] = useState("All")
+  const [tempMsg, setTempMsg] = useState({})
 
   useEffect(() => {
     let stored = JSON.parse(localStorage.getItem("guideBookings"))
 
     if (!stored || stored.length === 0) {
-      const demoBookings = [
-        { name: "Rahul Sharma", monument: "Taj Mahal", location: "Agra, Uttar Pradesh", date: "2026-03-10", time: "09:00 AM", phone: "9876543210", status: "Pending" },
-        { name: "Ananya Reddy", monument: "Charminar", location: "Hyderabad, Telangana", date: "2026-03-15", time: "02:00 PM", phone: "9876543211", status: "Approved" },
-        { name: "Kiran Patel", monument: "Meenakshi Temple", location: "Madurai, Tamil Nadu", date: "2026-03-20", time: "10:00 AM", phone: "9876543212", status: "Rejected" },
-        { name: "Sneha Verma", monument: "Hampi", location: "Hampi, Karnataka", date: "2026-03-25", time: "11:00 AM", phone: "9876543213", status: "Pending" }
+      const demo = [
+        {
+          name: "Rahul Sharma",
+          monument: "Taj Mahal",
+          location: "Agra",
+          date: "2026-03-10",
+          time: "09:00 AM",
+          phone: "9876543210",
+          email: "rahul@gmail.com",
+          userMessage: "I want a sunrise tour.",
+          guideReply: "",
+          status: "Pending"
+        },
+        {
+          name: "Ananya Reddy",
+          monument: "Charminar",
+          location: "Hyderabad",
+          date: "2026-03-15",
+          time: "02:00 PM",
+          phone: "9876543211",
+          email: "ananya@gmail.com",
+          userMessage: "Family trip guidance needed.",
+          guideReply: "",
+          status: "Approved"
+        }
       ]
-      localStorage.setItem("guideBookings", JSON.stringify(demoBookings))
-      setBookings(demoBookings)
+      localStorage.setItem("guideBookings", JSON.stringify(demo))
+      setBookings(demo)
     } else {
       setBookings(stored)
     }
   }, [])
 
-  const pendingCount = bookings.filter(b => b.status === "Pending").length
-  const approvedCount = bookings.filter(b => b.status === "Approved").length
-  const rejectedCount = bookings.filter(b => b.status === "Rejected").length
+  const filtered =
+    filter === "All"
+      ? bookings
+      : bookings.filter((b) => b.status === filter)
 
-  const filteredBookings = filter === "All" ? bookings : bookings.filter(b => b.status === filter)
+  // ✅ APPROVE / REJECT (TOGGLE ALLOWED)
+  const handleAction = (i, status) => {
+    const updated = bookings.map((b, index) =>
+      index === i
+        ? {
+            ...b,
+            status,
+            guideReply:
+              tempMsg[i] ||
+              b.guideReply ||
+              (status === "Approved"
+                ? "Your booking has been approved."
+                : "Sorry, your booking was rejected.")
+          }
+        : b
+    )
 
-  const approveBooking = (index) => {
-    const updated = bookings.map((b, i) => i === index ? { ...b, status: "Approved" } : b)
+    setBookings(updated)
+    localStorage.setItem("guideBookings", JSON.stringify(updated))
+    setTempMsg({ ...tempMsg, [i]: "" })
+  }
+
+  // ✅ SEND MESSAGE ONLY
+  const sendMessage = (i) => {
+    if (!tempMsg[i]) return
+
+    const updated = bookings.map((b, index) =>
+      index === i
+        ? { ...b, guideReply: tempMsg[i] }
+        : b
+    )
+
+    setBookings(updated)
+    localStorage.setItem("guideBookings", JSON.stringify(updated))
+    setTempMsg({ ...tempMsg, [i]: "" })
+  }
+
+  const deleteBooking = (i) => {
+    const updated = bookings.filter((_, index) => index !== i)
     setBookings(updated)
     localStorage.setItem("guideBookings", JSON.stringify(updated))
   }
-
-  const rejectBooking = (index) => {
-    const updated = bookings.map((b, i) => i === index ? { ...b, status: "Rejected" } : b)
-    setBookings(updated)
-    localStorage.setItem("guideBookings", JSON.stringify(updated))
-  }
-
-  const deleteBooking = (index) => {
-    const updated = bookings.filter((_, i) => i !== index)
-    setBookings(updated)
-    localStorage.setItem("guideBookings", JSON.stringify(updated))
-  }
-
-  const monuments = [...new Set(bookings.map(b => b.monument))]
 
   return (
     <div style={containerStyle}>
+
+      {/* NAVBAR */}
       <div style={navStyle}>
-        <div style={{ display: "flex", alignItems: "center", gap: "15px" }}>
-          <button onClick={() => navigate("/")} style={backBtn}>← Back</button>
-          <h2>🧭 Tour Guide Management</h2>
+        <div style={{ display: "flex", gap: "15px" }}>
+          <button style={backBtn} onClick={() => navigate("/")}>
+            ← Back
+          </button>
+          <h2>🧭 Guide Panel</h2>
         </div>
-        <button onClick={() => navigate("/")} style={logoutBtn}>Logout</button>
+
+        <button style={logoutBtn} onClick={() => navigate("/")}>
+          Logout
+        </button>
       </div>
 
-      <div style={{ padding: "60px" }}>
-        <div style={statsGrid}>
-          <div style={{ ...statCard, borderColor: "#d4af37" }}><h3 style={{ color: "#d4af37", fontSize: "32px", margin: "0" }}>{bookings.length}</h3><p>Total Bookings</p></div>
-          <div style={{ ...statCard, borderColor: "#f4d03f" }}><h3 style={{ color: "#f4d03f", fontSize: "32px", margin: "0" }}>{pendingCount}</h3><p>Pending</p></div>
-          <div style={{ ...statCard, borderColor: "#2e8b57" }}><h3 style={{ color: "#2e8b57", fontSize: "32px", margin: "0" }}>{approvedCount}</h3><p>Approved</p></div>
-          <div style={{ ...statCard, borderColor: "#8b0000" }}><h3 style={{ color: "#8b0000", fontSize: "32px", margin: "0" }}>{rejectedCount}</h3><p>Rejected</p></div>
-        </div>
+      {/* CONTENT */}
+      <div style={contentStyle}>
 
-        <div style={filterSection}>
-          <label style={{ marginRight: "15px", color: "#d4af37" }}>Filter by Status:</label>
-          <select style={filterSelect} value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="All">All Bookings</option>
-            <option value="Pending">Pending</option>
-            <option value="Approved">Approved</option>
-            <option value="Rejected">Rejected</option>
+        {/* FILTER */}
+        <div style={filterBox}>
+          <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            style={select}
+          >
+            <option>All</option>
+            <option>Pending</option>
+            <option>Approved</option>
+            <option>Rejected</option>
           </select>
-          <span style={countBadge}>Showing {filteredBookings.length} bookings</span>
         </div>
 
-        <h3 style={sectionTitle}>Visitor Booking Requests ({bookings.length})</h3>
+        {/* BOOKINGS */}
+        <div style={grid}>
+          {filtered.map((b, i) => (
+            <div key={i} style={card}>
 
-        {filteredBookings.length === 0 ? (
-          <div style={emptyState}><p>No bookings found for the selected filter.</p></div>
-        ) : (
-          filteredBookings.map((booking, index) => (
-            <div key={index} style={cardStyle}>
-              <div style={cardHeader}>
-                <h4 style={{ color: "#d4af37", margin: 0 }}>{booking.name}</h4>
-                <span style={getStatusStyle(booking.status)}>{booking.status}</span>
+              {/* HEADER */}
+              <div style={header}>
+                <h4>{b.name}</h4>
+                <span style={status(b.status)}>{b.status}</span>
               </div>
-              <div style={cardBody}>
-                <p><strong>📍 Monument:</strong> {booking.monument}</p>
-                {booking.location && <p><strong>📌 Location:</strong> {booking.location}</p>}
-                <p><strong>📅 Date:</strong> {booking.date}</p>
-                {booking.time && <p><strong>🕐 Time:</strong> {booking.time}</p>}
-                {booking.phone && <p><strong>📞 Phone:</strong> {booking.phone}</p>}
-              </div>
-              <div style={{ marginTop: "15px" }}>
-                {booking.status === "Pending" && (
-                  <>
-                    <button style={approveBtn} onClick={() => approveBooking(index)}>✓ Approve</button>
-                    <button style={rejectBtn} onClick={() => rejectBooking(index)}>✗ Reject</button>
-                  </>
-                )}
-                <button style={deleteBtn} onClick={() => deleteBooking(index)}>🗑 Delete</button>
-              </div>
-            </div>
-          ))
-        )}
 
-        {monuments.length > 0 && (
-          <div style={{ marginTop: "50px" }}>
-            <h3 style={sectionTitle}>Assigned Monuments</h3>
-            <div style={monumentGrid}>
-              {monuments.map((monument, index) => (
-                <div key={index} style={monumentCard}>
-                  <h4 style={{ color: "#d4af37" }}>{monument}</h4>
-                  <p style={{ fontSize: "13px", opacity: 0.8 }}>{bookings.filter(b => b.monument === monument).length} booking(s)</p>
-                </div>
-              ))}
+              {/* DETAILS */}
+              <p>📍 {b.monument}, {b.location}</p>
+              <p>📅 {b.date}</p>
+              <p>🕐 {b.time}</p>
+              <p>📞 {b.phone}</p>
+              <p>📧 {b.email}</p>
+
+              {/* USER MESSAGE */}
+              <p style={{ marginTop: "10px", fontStyle: "italic" }}>
+                💬 User: {b.userMessage}
+              </p>
+
+              {/* MESSAGE BOX */}
+              <textarea
+                placeholder="Type your message..."
+                value={tempMsg[i] || ""}
+                onChange={(e) =>
+                  setTempMsg({
+                    ...tempMsg,
+                    [i]: e.target.value
+                  })
+                }
+                style={textarea}
+              />
+
+              <button style={sendBtn} onClick={() => sendMessage(i)}>
+                Send Message
+              </button>
+
+              {/* SHOW REPLY */}
+              {b.guideReply && (
+                <p style={replyText}>
+                  ✅ You: {b.guideReply}
+                </p>
+              )}
+
+              {/* ACTIONS (ALWAYS AVAILABLE) */}
+              <div style={{ marginTop: "10px" }}>
+
+                <button
+                  style={{
+                    ...approveBtn,
+                    opacity: b.status === "Approved" ? 0.6 : 1
+                  }}
+                  onClick={() => handleAction(i, "Approved")}
+                >
+                  ✅ Approve
+                </button>
+
+                <button
+                  style={{
+                    ...rejectBtn,
+                    opacity: b.status === "Rejected" ? 0.6 : 1
+                  }}
+                  onClick={() => handleAction(i, "Rejected")}
+                >
+                  ❌ Reject
+                </button>
+
+                <button
+                  style={deleteBtn}
+                  onClick={() => deleteBooking(i)}
+                >
+                  Delete
+                </button>
+
+              </div>
+
             </div>
-          </div>
-        )}
+          ))}
+        </div>
+
       </div>
     </div>
   )
 }
 
-const getStatusStyle = (status) => {
-  if (status === "Approved") return { padding: "5px 12px", backgroundColor: "#2e8b57", borderRadius: "15px", fontSize: "12px", fontWeight: "bold" }
-  if (status === "Rejected") return { padding: "5px 12px", backgroundColor: "#8b0000", borderRadius: "15px", fontSize: "12px", fontWeight: "bold" }
-  return { padding: "5px 12px", backgroundColor: "#d4af37", color: "black", borderRadius: "15px", fontSize: "12px", fontWeight: "bold" }
+/* ===== STYLES ===== */
+
+const containerStyle = {
+  position: "fixed",
+  top: 0,
+  left: 0,
+  width: "100%",
+  height: "100%",
+  overflowY: "auto",
+  background: "linear-gradient(to bottom, #1a1a1a, #2c2c2c)",
+  color: "white"
 }
 
-const containerStyle = { minHeight: "100vh", background: "linear-gradient(to bottom, #1a1a1a, #2c2c2c)", color: "white", fontFamily: "Georgia, serif" }
-const navStyle = { backgroundColor: "#111", padding: "20px 60px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #d4af37" }
-const backBtn = { padding: "8px 18px", backgroundColor: "transparent", color: "#d4af37", border: "1px solid #d4af37", borderRadius: "20px", cursor: "pointer", fontWeight: "bold" }
-const logoutBtn = { padding: "8px 18px", backgroundColor: "#d4af37", color: "black", border: "none", borderRadius: "20px", cursor: "pointer", fontWeight: "bold" }
-const sectionTitle = { marginBottom: "10px", color: "#d4af37" }
-const statsGrid = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "20px", marginBottom: "30px" }
-const statCard = { background: "rgba(255,255,255,0.05)", padding: "20px", borderRadius: "15px", border: "1px solid", textAlign: "center" }
-const filterSection = { display: "flex", justifyContent: "center", alignItems: "center", gap: "15px", marginBottom: "30px", flexWrap: "wrap" }
-const filterSelect = { padding: "10px 20px", borderRadius: "25px", border: "1px solid rgba(212,175,55,0.4)", backgroundColor: "rgba(0,0,0,0.4)", color: "white", fontSize: "14px", cursor: "pointer" }
-const countBadge = { padding: "8px 15px", backgroundColor: "rgba(212,175,55,0.2)", borderRadius: "20px", fontSize: "13px", color: "#d4af37" }
-const cardStyle = { background: "rgba(255,255,255,0.05)", padding: "25px", borderRadius: "15px", border: "1px solid rgba(212,175,55,0.3)", marginBottom: "25px", backdropFilter: "blur(8px)", boxShadow: "0 8px 25px rgba(0,0,0,0.4)" }
-const cardHeader = { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "15px" }
-const cardBody = { fontSize: "14px" }
-const approveBtn = { padding: "8px 18px", backgroundColor: "#2e8b57", color: "white", border: "none", borderRadius: "20px", marginRight: "10px", cursor: "pointer", fontWeight: "bold" }
-const rejectBtn = { padding: "8px 18px", backgroundColor: "#8b0000", color: "white", border: "none", borderRadius: "20px", marginRight: "10px", cursor: "pointer", fontWeight: "bold" }
-const deleteBtn = { padding: "8px 18px", backgroundColor: "#444", color: "white", border: "none", borderRadius: "20px", cursor: "pointer", fontWeight: "bold" }
-const emptyState = { textAlign: "center", padding: "40px", background: "rgba(255,255,255,0.05)", borderRadius: "15px", border: "1px solid rgba(212,175,55,0.3)" }
-const monumentGrid = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "20px" }
-const monumentCard = { background: "rgba(255,255,255,0.05)", padding: "20px", borderRadius: "15px", border: "1px solid rgba(212,175,55,0.3)", textAlign: "center" }
+const navStyle = {
+  background: "#111",
+  padding: "15px 30px",
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  borderBottom: "1px solid #d4af37"
+}
+
+const contentStyle = {
+  padding: "30px"
+}
+
+const grid = {
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+  gap: "20px"
+}
+
+const card = {
+  background: "rgba(255,255,255,0.05)",
+  padding: "20px",
+  borderRadius: "12px"
+}
+
+const header = {
+  display: "flex",
+  justifyContent: "space-between"
+}
+
+const status = (s) => ({
+  padding: "5px 10px",
+  borderRadius: "10px",
+  background:
+    s === "Approved"
+      ? "green"
+      : s === "Rejected"
+      ? "red"
+      : "#d4af37",
+  color: s === "Pending" ? "black" : "white"
+})
+
+const textarea = {
+  width: "100%",
+  marginTop: "10px",
+  padding: "8px",
+  borderRadius: "8px"
+}
+
+const sendBtn = {
+  marginTop: "5px",
+  padding: "6px",
+  background: "#d4af37",
+  border: "none",
+  borderRadius: "6px"
+}
+
+const replyText = {
+  marginTop: "5px",
+  color: "#d4af37"
+}
+
+const approveBtn = {
+  marginRight: "5px",
+  padding: "6px",
+  background: "green",
+  border: "none",
+  color: "white"
+}
+
+const rejectBtn = {
+  marginRight: "5px",
+  padding: "6px",
+  background: "red",
+  border: "none",
+  color: "white"
+}
+
+const deleteBtn = {
+  padding: "6px",
+  background: "#444",
+  border: "none",
+  color: "white"
+}
+
+const filterBox = {
+  marginBottom: "20px",
+  textAlign: "center"
+}
+
+const select = {
+  padding: "10px",
+  borderRadius: "10px"
+}
+
+const backBtn = {
+  border: "1px solid #d4af37",
+  background: "transparent",
+  color: "#d4af37",
+  padding: "6px 12px",
+  borderRadius: "20px"
+}
+
+const logoutBtn = {
+  background: "#d4af37",
+  border: "none",
+  padding: "6px 15px",
+  borderRadius: "20px"
+}
 
 export default GuideDashboard

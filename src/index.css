@@ -1,29 +1,87 @@
-body {
+/* Global Styles - No Plain Backgrounds */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap');
+
+html, body {
   margin: 0;
-  font-family: Arial, sans-serif;
-  background: linear-gradient(to right, #ff9933, white, #138808);
-  text-align: center;
+  padding: 0;
+  height: 100%;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
 }
 
-h1, h2 {
+body {
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  background: #0a0a1a; /* Dark fallback matching hero overlay */
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+  position: relative;
+}
+
+h1, h2, h3 {
   color: #000080;
+  font-weight: 700;
 }
 
 button {
-  margin: 10px;
-  padding: 10px 20px;
-  background-color: #000080;
+  margin: 0.5rem;
+  padding: 0.8rem 1.8rem;
+  background: linear-gradient(135deg, #000080, #000060);
   color: white;
   border: none;
-  border-radius: 5px;
+  border-radius: 10px;
   cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.25,0.46,0.45,0.94);
+  box-shadow: 0 4px 20px rgba(0,0,128,0.3);
 }
 
 button:hover {
-  background-color: #ff9933;
+  background: linear-gradient(135deg, #ff9933, #ff7b00);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(255,153,51,0.5);
 }
 
-input {
-  padding: 8px;
-  margin: 10px;
+input, textarea, select {
+  padding: 1rem;
+  margin: 0.5rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: rgba(255,255,255,0.95);
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: #ff9933;
+  box-shadow: 0 0 0 4px rgba(255,153,51,0.15);
+  transform: scale(1.02);
+}
+
+/* Prevent any white flashes */
+*::selection {
+  background: #ff9933;
+  color: white;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(#ff9933, #000080);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(#ff7b00, #000060);
 }

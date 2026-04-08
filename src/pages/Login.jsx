@@ -5,214 +5,266 @@ function Login() {
   const navigate = useNavigate()
 
   const [role, setRole] = useState("")
-  const [username, setUsername] = useState("")
+  const [email, setEmail] = useState("")   // ✅ CHANGED
   const [password, setPassword] = useState("")
-  const [error, setError] = useState("")
   const [showPassword, setShowPassword] = useState(false)
 
-  const handleLogin = () => {
-    setError("")
+  const roles = ["admin", "enthusiast", "creator", "guide"]
+  const icons = ["👑", "🌏", "🎨", "🧭"]
 
-    // Valid users configuration
-    const adminUsers = [
-      { user: "admin", pass: "1234" },
-      { user: "gudia", pass: "gudia123" }
-    ]
-
-    const users = {
-      admin: adminUsers,
-      enthusiast: { user: "user", pass: "1234" },
-      creator: { user: "creator", pass: "1234" },
-      guide: { user: "guide", pass: "1234" }
-    }
-
-    if (!role || !username || !password) {
-      setError("All fields are required.")
+  /* 🔥 BACKEND LOGIN */
+  const handleLogin = async () => {
+    if (!role) {
+      alert("Please select a role")
       return
     }
 
-    // Check for admin users (array)
-    if (role === "admin" && Array.isArray(users[role])) {
-      const validAdmin = users[role].find(u => u.user === username && u.pass === password)
-      if (validAdmin) {
-        localStorage.setItem("role", role)
-        localStorage.setItem("username", username)
-        navigate(`/${role}`)
-        return
-      }
-    } else if (users[role]) {
-      // Check for regular users (object)
-      if (username === users[role].user && password === users[role].pass) {
-        localStorage.setItem("role", role)
-        localStorage.setItem("username", username)
-        navigate(`/${role}`)
-        return
-      }
+    if (!email || !password) {
+      alert("Enter email and password")
+      return
     }
 
-    setError("Invalid username or password.")
+    try {
+      const res = await fetch("http://localhost:8080/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          email: email,
+          password: password
+        })
+      })
+
+      if (!res.ok) {
+        alert("Invalid credentials")
+        return
+      }
+
+      const user = await res.json()
+
+      // save user
+      localStorage.setItem("user", JSON.stringify(user))
+
+      // navigate by role
+      navigate(`/${user.role}`)
+
+    } catch (err) {
+      console.error(err)
+      alert("Server error")
+    }
   }
 
   return (
     <div style={pageStyle}>
-      <div style={cardStyle}>
 
-        <h1 style={brandTitle}>Indian Heritage Explorer</h1>
-        <p style={subtitle}>Secure Portal Login</p>
+      {/* OVERLAY */}
+      <div style={overlay}></div>
 
-        {/* Role Select */}
-        <div style={field}>
-          <select
-            style={inputStyle}
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-          >
-            <option value="">Select Role</option>
-            <option value="admin">👑 Admin</option>
-            <option value="enthusiast">🌏 Cultural Enthusiast</option>
-            <option value="creator">🎨 Content Creator</option>
-            <option value="guide">🧭 Tour Guide</option>
-          </select>
+      <div style={card}>
+
+        <h1 style={title}>Indian Heritage Explorer</h1>
+
+        {/* ROLE */}
+        <div style={roleGrid}>
+          {roles.map((r, i) => (
+            <div
+              key={r}
+              style={{
+                ...roleBox,
+                borderColor: role === r ? "#C2A27C" : "#555",
+                background: role === r ? "rgba(194,162,124,0.2)" : "transparent"
+              }}
+              onClick={() => setRole(r)}
+            >
+              <span style={roleIcon}>{icons[i]}</span>
+              <span style={roleText}>{r}</span>
+            </div>
+          ))}
         </div>
 
-        {/* Username */}
-        <div style={field}>
+        {/* EMAIL */}
+        <div style={inputGroup}>
+          <label style={labelStyle}>Email</label>
           <input
-            style={inputStyle}
-            type="text"
-            placeholder="Username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            style={input}
+            placeholder="Enter your email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
           />
         </div>
 
-        {/* Password */}
-        <div style={{ ...field, position: "relative" }}>
-          <input
-            style={inputStyle}
-            type={showPassword ? "text" : "password"}
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          <span
-            style={toggleStyle}
-            onClick={() => setShowPassword(!showPassword)}
-          >
-            {showPassword ? "Hide" : "Show"}
-          </span>
-        </div>
+        {/* PASSWORD */}
+        <div style={inputGroup}>
+          <label style={labelStyle}>Password</label>
 
-        {error && <p style={errorStyle}>{error}</p>}
-
-        <button style={buttonStyle} onClick={handleLogin}>
-          Access Dashboard
-        </button>
-
-        {/* Admin Credentials Info */}
-        {role === "admin" && (
-          <div style={infoBox}>
-            <p style={{ margin: "5px 0", fontSize: "12px" }}>Admin Options:</p>
-            <p style={{ margin: "2px 0", fontSize: "11px", opacity: 0.8 }}>• admin / 1234</p>
-            <p style={{ margin: "2px 0", fontSize: "11px", opacity: 0.8 }}>• gudia / gudia123</p>
+          <div style={inputWrapper}>
+            <input
+              style={input}
+              type={showPassword ? "text" : "password"}
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <span style={eye} onClick={() => setShowPassword(!showPassword)}>
+              {showPassword ? "🙈" : "👁️"}
+            </span>
           </div>
-        )}
+        </div>
+
+        {/* LOGIN */}
+        <div style={inputGroup}>
+          <button style={btn} onClick={handleLogin}>
+            Login
+          </button>
+        </div>
+
+        {/* 🔥 REGISTER BUTTON */}
+        <button style={homeBtn} onClick={() => navigate("/register")}>
+          Register for Role
+        </button>
 
       </div>
     </div>
   )
 }
 
-/* ===== PROFESSIONAL STYLES ===== */
+/* ===== STYLES (UNCHANGED) ===== */
 
 const pageStyle = {
-  minHeight: "100vh",
-  background: "radial-gradient(circle at top, #2a1f0f, #111)",
+  position: "fixed",
+  top: 0,
+  left: 0,
+  width: "100%",
+  height: "100%",
   display: "flex",
   justifyContent: "center",
   alignItems: "center",
-  fontFamily: "Georgia, serif",
+  backgroundImage: `url("https://wallpapercave.com/wp/wp6949513.jpg")`,
+  backgroundSize: "cover",
+  backgroundPosition: "center"
 }
 
-const cardStyle = {
-  width: "420px",
-  padding: "50px",
-  borderRadius: "20px",
-  background: "rgba(255,255,255,0.06)",
-  backdropFilter: "blur(15px)",
-  border: "1px solid rgba(212,175,55,0.3)",
-  boxShadow: "0 20px 60px rgba(0,0,0,0.6)",
-  color: "white",
-  animation: "fadeIn 0.8s ease-in-out"
-}
-
-const brandTitle = {
-  textAlign: "center",
-  fontSize: "28px",
-  color: "#d4af37",
-  marginBottom: "5px"
-}
-
-const subtitle = {
-  textAlign: "center",
-  fontSize: "14px",
-  marginBottom: "35px",
-  opacity: 0.8
-}
-
-const field = {
-  marginBottom: "20px"
-}
-
-const inputStyle = {
-  width: "100%",
-  padding: "14px",
-  borderRadius: "10px",
-  border: "1px solid rgba(212,175,55,0.4)",
-  background: "rgba(0,0,0,0.4)",
-  color: "white",
-  outline: "none",
-  fontSize: "14px"
-}
-
-const buttonStyle = {
-  width: "100%",
-  padding: "14px",
-  borderRadius: "30px",
-  border: "none",
-  background: "linear-gradient(90deg, #d4af37, #f4d03f)",
-  color: "#000",
-  fontWeight: "bold",
-  cursor: "pointer",
-  fontSize: "15px",
-  marginTop: "15px",
-  transition: "0.3s",
-  boxShadow: "0 5px 20px rgba(212,175,55,0.4)"
-}
-
-const errorStyle = {
-  color: "#ff4d4d",
-  fontSize: "13px",
-  marginBottom: "10px",
-  textAlign: "center"
-}
-
-const toggleStyle = {
+const overlay = {
   position: "absolute",
-  right: "15px",
-  top: "16px",
-  cursor: "pointer",
-  fontSize: "12px",
-  color: "#d4af37"
+  width: "100%",
+  height: "100%",
+  background: "rgba(20,15,10,0.75)"
 }
 
-const infoBox = {
-  marginTop: "20px",
-  padding: "12px",
-  background: "rgba(212,175,55,0.1)",
-  borderRadius: "8px",
-  border: "1px solid rgba(212,175,55,0.3)",
-  textAlign: "center"
+const card = {
+  width: "100%",
+  maxWidth: "420px",
+  padding: "40px 30px",
+  borderRadius: "24px",
+  background: "rgba(30, 20, 10, 0.9)",
+  backdropFilter: "blur(18px)",
+  border: "1px solid rgba(194,162,124,0.4)",
+  boxShadow: "0 20px 60px rgba(0,0,0,0.8)",
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  gap: "18px",
+  zIndex: 2
+}
+
+const title = {
+  color: "#C2A27C",
+  fontSize: "28px",
+  fontWeight: "700",
+  textAlign: "center",
+  width: "100%"
+}
+
+const roleGrid = {
+  display: "grid",
+  gridTemplateColumns: "repeat(4, 1fr)",
+  gap: "14px",
+  width: "100%",
+  justifyItems: "center"
+}
+
+const roleBox = {
+  width: "75px",
+  height: "90px",
+  borderRadius: "14px",
+  border: "2px solid",
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  justifyContent: "center",
+  cursor: "pointer"
+}
+
+const roleIcon = { fontSize: "26px" }
+
+const roleText = {
+  fontSize: "12px",
+  color: "#C2A27C",
+  marginTop: "6px",
+  textTransform: "capitalize"
+}
+
+const inputGroup = {
+  width: "100%",
+  display: "flex",
+  flexDirection: "column",
+  gap: "6px"
+}
+
+const labelStyle = {
+  color: "#C2A27C",
+  fontSize: "14px",
+  fontWeight: "500"
+}
+
+const input = {
+  width: "100%",
+  padding: "14px",
+  paddingRight: "45px",
+  borderRadius: "12px",
+  border: "1px solid rgba(194,162,124,0.3)",
+  outline: "none",
+  background: "rgba(255,255,255,0.08)",
+  color: "#f5e6d3",
+  fontSize: "14px",
+  boxSizing: "border-box"
+}
+
+const inputWrapper = {
+  width: "100%",
+  position: "relative",
+  display: "flex",
+  alignItems: "center"
+}
+
+const eye = {
+  position: "absolute",
+  right: "12px",
+  cursor: "pointer",
+  color: "#C2A27C"
+}
+
+const btn = {
+  width: "100%",
+  padding: "14px",
+  borderRadius: "12px",
+  border: "none",
+  background: "linear-gradient(45deg, #8B5E3C, #C2A27C)",
+  color: "white",
+  fontWeight: "600",
+  cursor: "pointer",
+  fontSize: "15px"
+}
+
+const homeBtn = {
+  background: "transparent",
+  border: "none",
+  color: "#C2A27C",
+  cursor: "pointer",
+  fontSize: "14px",
+  textAlign: "center",
+  width: "100%"
 }
 
 export default Login

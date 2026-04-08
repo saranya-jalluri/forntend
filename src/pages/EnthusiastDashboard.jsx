@@ -18,79 +18,177 @@ function EnthusiastDashboard() {
 
   return (
     <div style={containerStyle}>
+
+      {/* NAVBAR */}
       <div style={navStyle}>
         <h2>🌏 Cultural Enthusiast Panel</h2>
-        <button onClick={() => navigate("/")} style={logoutBtn}>Logout</button>
+        <button onClick={() => navigate("/")} style={logoutBtn}>
+          Logout
+        </button>
       </div>
 
-      <div style={{ padding: "60px" }}>
+      {/* CONTENT */}
+      <div style={contentStyle}>
+
         <h3 style={sectionTitle}>Explore India's Timeless Heritage</h3>
 
+        {/* FEATURE CARDS */}
         <div style={gridStyle}>
           <div style={cardStyle}>
             <h4>🏛 Explore Monuments</h4>
-            <p>Discover sacred temples and architectural wonders.</p>
-            <button style={btnStyle} onClick={() => navigate("/explore")}>Explore</button>
+            <p>Discover sacred temples and wonders.</p>
+            <button style={btnStyle} onClick={() => navigate("/enthusiast-explore")}>
+              Explore
+            </button>
           </div>
 
-          <div style={cardStyle}>
-            <h4>🎥 Join Virtual Tours</h4>
-            <p>Experience guided heritage tours online.</p>
-            <button style={btnStyle} onClick={() => navigate("/tour")}>Join Tour</button>
-          </div>
+          
 
           <div style={cardStyle}>
             <h4>💬 Discussion Forum</h4>
-            <p>Share knowledge and engage in cultural discussions.</p>
-            <button style={btnStyle} onClick={() => navigate("/discussion")}>Open Forum</button>
+            <p>Share knowledge & discussions.</p>
+            <button style={btnStyle} onClick={() => navigate("/enthusiast-discussion")}>
+    💬 Discussion
+  </button>
           </div>
         </div>
 
-        {/* My Bookings Section */}
+        {/* BOOKINGS */}
         <div style={{ marginTop: "50px" }}>
-          <h3 style={sectionTitle}>📅 My Booked Tours</h3>
-          
+          <h3 style={sectionTitle}>📅 My Bookings</h3>
+
           {myBookings.length === 0 ? (
             <div style={emptyState}>
-              <p>You haven't booked any tours yet.</p>
-              <button style={btnStyle} onClick={() => navigate("/explore")}>Browse Monuments</button>
+              <p>No bookings yet</p>
+              <button style={btnStyle} onClick={() => navigate("/explore")}>
+                Browse
+              </button>
             </div>
           ) : (
             <div style={bookingGrid}>
-              {myBookings.map((booking, index) => (
-                <div key={index} style={bookingCard}>
+              {myBookings.map((b, i) => (
+                <div key={i} style={bookingCard}>
                   <div style={bookingHeader}>
-                    <h4 style={{ color: "#d4af37", margin: 0 }}>{booking.monument}</h4>
-                    <span style={{ ...statusBadge, ...getStatusStyle(booking.status) }}>{booking.status}</span>
+                    <h4 style={{ color: "#d4af37" }}>{b.monument}</h4>
+                    <span style={{ ...statusBadge, ...getStatusStyle(b.status) }}>
+                      {b.status}
+                    </span>
                   </div>
-                  <div style={bookingBody}>
-                    <p><strong>📍 Location:</strong> {booking.location}</p>
-                    <p><strong>📅 Date:</strong> {booking.date}</p>
-                    <p><strong>🕐 Time:</strong> {booking.time}</p>
-                    <p><strong>📞 Contact:</strong> {booking.phone}</p>
-                  </div>
+
+                  <p>📍 {b.location}</p>
+                  <p>📅 {b.date}</p>
+                  <p>🕐 {b.time}</p>
+                  <p>📞 {b.phone}</p>
                 </div>
               ))}
             </div>
           )}
         </div>
+
       </div>
     </div>
   )
 }
 
-const containerStyle = { minHeight: "100vh", background: "linear-gradient(to bottom, #1a1a1a, #2c2c2c)", color: "white", fontFamily: "Georgia, serif" }
-const navStyle = { backgroundColor: "#111", padding: "20px 60px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #d4af37" }
-const sectionTitle = { marginBottom: "40px", fontSize: "28px", color: "#d4af37", textAlign: "center" }
-const gridStyle = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "30px" }
-const cardStyle = { background: "rgba(255,255,255,0.05)", padding: "30px", borderRadius: "15px", border: "1px solid rgba(212,175,55,0.3)", backdropFilter: "blur(8px)", boxShadow: "0 8px 25px rgba(0,0,0,0.4)", transition: "transform 0.3s ease" }
-const btnStyle = { marginTop: "20px", padding: "10px 20px", backgroundColor: "#d4af37", color: "black", border: "none", borderRadius: "25px", cursor: "pointer", fontWeight: "bold" }
-const logoutBtn = { padding: "8px 18px", backgroundColor: "#d4af37", color: "black", border: "none", borderRadius: "20px", cursor: "pointer", fontWeight: "bold" }
-const emptyState = { textAlign: "center", padding: "60px", background: "rgba(255,255,255,0.05)", borderRadius: "15px", border: "1px solid rgba(212,175,55,0.3)" }
-const bookingGrid = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "25px" }
-const bookingCard = { background: "rgba(255,255,255,0.05)", padding: "25px", borderRadius: "15px", border: "1px solid rgba(212,175,55,0.3)", backdropFilter: "blur(8px)", boxShadow: "0 8px 25px rgba(0,0,0,0.4)" }
-const bookingHeader = { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "15px" }
-const bookingBody = { fontSize: "14px" }
-const statusBadge = { padding: "5px 12px", borderRadius: "15px", fontSize: "12px", fontWeight: "bold" }
+/* ===== STYLES ===== */
+
+const containerStyle = {
+  position: "fixed",
+  top: 0,
+  left: 0,
+  width: "100%",
+  height: "100%",
+  overflowY: "auto",
+  background: "linear-gradient(to bottom, #1a1a1a, #2c2c2c)",
+  color: "white",
+  fontFamily: "Georgia, serif"
+}
+
+const navStyle = {
+  backgroundColor: "#111",
+  padding: "15px 30px",
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  borderBottom: "1px solid #d4af37"
+}
+
+const contentStyle = {
+  padding: "30px",
+  width: "100%",
+  boxSizing: "border-box"
+}
+
+const sectionTitle = {
+  marginBottom: "30px",
+  fontSize: "24px",
+  color: "#d4af37",
+  textAlign: "center"
+}
+
+const gridStyle = {
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+  gap: "20px"
+}
+
+const cardStyle = {
+  background: "rgba(255,255,255,0.05)",
+  padding: "25px",
+  borderRadius: "12px",
+  border: "1px solid rgba(212,175,55,0.3)",
+  textAlign: "center"
+}
+
+const btnStyle = {
+  marginTop: "15px",
+  padding: "10px 20px",
+  backgroundColor: "#d4af37",
+  color: "black",
+  border: "none",
+  borderRadius: "25px",
+  cursor: "pointer"
+}
+
+const logoutBtn = {
+  padding: "8px 18px",
+  backgroundColor: "#d4af37",
+  color: "black",
+  border: "none",
+  borderRadius: "20px",
+  cursor: "pointer"
+}
+
+const emptyState = {
+  textAlign: "center",
+  padding: "40px",
+  background: "rgba(255,255,255,0.05)",
+  borderRadius: "12px"
+}
+
+const bookingGrid = {
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+  gap: "20px"
+}
+
+const bookingCard = {
+  background: "rgba(255,255,255,0.05)",
+  padding: "20px",
+  borderRadius: "12px",
+  border: "1px solid rgba(212,175,55,0.3)"
+}
+
+const bookingHeader = {
+  display: "flex",
+  justifyContent: "space-between",
+  marginBottom: "10px"
+}
+
+const statusBadge = {
+  padding: "5px 10px",
+  borderRadius: "12px",
+  fontSize: "12px"
+}
 
 export default EnthusiastDashboard

@@ -12,39 +12,38 @@ function VirtualTour() {
       title: "Hampi Temple Tour",
       link: "https://www.youtube.com/embed/0GZSfBuhf6Y"
     }
-    
   ]
 
   return (
-    <div style={containerStyle}>
-      
-      {/* Navbar */}
-      <div style={navStyle}>
-        <h2>🎥 Virtual Heritage Tours</h2>
+    <div style={container}>
+
+      {/* NAVBAR */}
+      <div style={nav}>
+        <h2>🎥 Virtual Tours</h2>
         <button onClick={() => navigate(-1)} style={backBtn}>
           ← Back
         </button>
       </div>
 
-      <div style={{ padding: "60px" }}>
+      <div style={content}>
 
-        <h2 style={titleStyle}>🎥 Virtual Heritage Tours</h2>
+        <h2 style={title}>Explore Virtual Tours</h2>
 
-        <div style={gridStyle}>
+        <div style={grid}>
           {tours.map((tour, index) => (
-            <div key={index} style={cardStyle}>
-              <h3 style={{ color: "#d4af37", marginBottom: "15px" }}>
-                {tour.title}
-              </h3>
+            <div key={index} style={card}>
 
-              <iframe
-                width="100%"
-                height="250"
-                src={tour.link}
-                title={tour.title}
-                style={{ borderRadius: "10px", border: "none" }}
-                allowFullScreen
-              ></iframe>
+              <h3 style={cardTitle}>{tour.title}</h3>
+
+              <div style={videoWrapper}>
+                <iframe
+                  src={tour.link}
+                  title={tour.title}
+                  style={iframe}
+                  allowFullScreen
+                />
+              </div>
+
             </div>
           ))}
         </div>
@@ -54,54 +53,82 @@ function VirtualTour() {
   )
 }
 
-/* Temple Theme Styles */
-
-const containerStyle = {
-  minHeight: "100vh",
-  background: "linear-gradient(to bottom, #1a1a1a, #2c2c2c)",
+/* ===== FULLSCREEN FIX (NO WHITE GAP) ===== */
+const container = {
+  position: "fixed",
+  top: 0,
+  left: 0,
+  width: "100%",
+  height: "100%",
+  overflowY: "auto",
+  background: "#1a1a1a",
   color: "white",
-  fontFamily: "Georgia, serif",
+  fontFamily: "Georgia, serif"
 }
 
-const titleStyle = {
-  textAlign: "center",
-  marginBottom: "50px",
-  fontSize: "32px",
-  color: "#d4af37",
-}
-
-const gridStyle = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-  gap: "40px",
-}
-
-const cardStyle = {
-  background: "rgba(255,255,255,0.05)",
-  padding: "25px",
-  borderRadius: "15px",
-  border: "1px solid rgba(212,175,55,0.3)",
-  backdropFilter: "blur(8px)",
-  boxShadow: "0 8px 25px rgba(0,0,0,0.4)",
-}
-
-const navStyle = {
-  backgroundColor: "#111",
-  padding: "20px 60px",
+const nav = {
   display: "flex",
   justifyContent: "space-between",
   alignItems: "center",
-  borderBottom: "1px solid #d4af37",
+  padding: "15px 20px",
+  background: "#111",
+  borderBottom: "1px solid #d4af37"
+}
+
+const content = {
+  padding: "20px"
+}
+
+const title = {
+  textAlign: "center",
+  marginBottom: "30px",
+  color: "#d4af37"
+}
+
+const grid = {
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+  gap: "20px"
+}
+
+const card = {
+  background: "#222",
+  padding: "15px",
+  borderRadius: "12px",
+  border: "1px solid rgba(212,175,55,0.3)",
+  transition: "0.3s"
+}
+
+const cardTitle = {
+  color: "#d4af37",
+  marginBottom: "10px"
+}
+
+/* FIXED RESPONSIVE VIDEO */
+const videoWrapper = {
+  position: "relative",
+  paddingBottom: "56.25%", // 16:9 ratio
+  height: 0,
+  overflow: "hidden",
+  borderRadius: "10px"
+}
+
+const iframe = {
+  position: "absolute",
+  top: 0,
+  left: 0,
+  width: "100%",
+  height: "100%",
+  border: "none"
 }
 
 const backBtn = {
-  padding: "8px 18px",
-  backgroundColor: "transparent",
-  color: "#d4af37",
   border: "1px solid #d4af37",
-  borderRadius: "20px",
-  cursor: "pointer",
-  fontWeight: "bold",
+  background: "transparent",
+  color: "#d4af37",
+  padding: "6px 12px",
+  borderRadius: "10px",
+  cursor: "pointer"
 }
 
 export default VirtualTour
